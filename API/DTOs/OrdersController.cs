@@ -102,7 +102,6 @@ public class OrdersController : ControllerBase
         {
             var order = await _context.Orders
                 .Include(o => o.Items)
-                .ThenInclude(i => i.Product)
                 .FirstOrDefaultAsync(o => o.Id == id);
 
             if (order is null)
@@ -116,7 +115,11 @@ public class OrdersController : ControllerBase
 
             foreach (var item in order.Items)
             {
-                item.Product.StockQuantity += item.Quantity;
+                var product = await _context.Products.FindAsync(item.ProductId);
+                if (product is not null)
+                {
+                    product.StockQuantity += item.Quantity;
+                }
             }
 
             order.Status = OrderStatus.Cancelled;
